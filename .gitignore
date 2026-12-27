@@ -1,4 +1,8 @@
 node_modules/
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.sqlite-*
 .env
 .env.local
 .env.*.local

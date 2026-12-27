@@ -33,6 +33,12 @@ Keep the SQLite database on persistent storage and include it in your backup pla
 ## Run locally
 
 ```powershell
+npm.cmd start
+```
+
+Or use the included Windows launcher:
+
+```powershell
 .\start.cmd
 ```
 

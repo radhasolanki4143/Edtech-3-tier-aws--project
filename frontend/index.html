@@ -75,24 +75,46 @@
 
         async function loadApp() {
             try {
-                const health = await fetch("/api/health");
-                if (!health.ok) throw new Error("API unavailable");
-                statusEl.textContent = "API online";
-                statusEl.className = "status";
-
                 const response = await fetch("/api/courses");
                 if (!response.ok) throw new Error("Could not load courses");
+                statusEl.textContent = "API online";
+                statusEl.className = "status";
                 const courses = await response.json();
-                courseList.innerHTML = courses.map(course => `
-                    <article class="card">
-                        <div class="card-cover" style="background:${course.color}">${course.icon}</div>
-                        <div class="card-body">
-                            <h3>${course.title}</h3>
-                            <p>${course.description}</p>
-                            <button type="button" onclick="openEnrolment('${course.id}','${course.title}')">Enrol now</button>
-                        </div>
-                    </article>
-                `).join("");
+                if (!Array.isArray(courses)) throw new Error("Invalid course response");
+                courseList.replaceChildren();
+                const coverColors = [
+                    "linear-gradient(135deg,#3157c8,#6b8cff)",
+                    "linear-gradient(135deg,#087c70,#43bba8)",
+                    "linear-gradient(135deg,#a33b79,#df74ad)",
+                    "linear-gradient(135deg,#a35b20,#efa44c)"
+                ];
+                courses.forEach((course, index) => {
+                    const card = document.createElement("article");
+                    card.className = "card";
+
+                    const cover = document.createElement("div");
+                    cover.className = "card-cover";
+                    cover.style.background = coverColors[index % coverColors.length];
+                    cover.textContent = course.icon;
+
+                    const body = document.createElement("div");
+                    body.className = "card-body";
+
+                    const title = document.createElement("h3");
+                    title.textContent = course.title;
+
+                    const description = document.createElement("p");
+                    description.textContent = course.description;
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.textContent = "Enrol now";
+                    button.addEventListener("click", () => openEnrolment(course.id, course.title));
+
+                    body.append(title, description, button);
+                    card.append(cover, body);
+                    courseList.append(card);
+                });
             } catch (error) {
                 statusEl.textContent = "API unavailable";
                 statusEl.className = "status offline";
