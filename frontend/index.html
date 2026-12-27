@@ -3,72 +3,138 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>EdTech - Course Enrolment Portal</title>
-
+    <title>Learnly - Course Enrolment</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 40px;
-            text-align: center;
-        }
-
-        .container {
-            background: white;
-            max-width: 650px;
-            margin: 50px auto;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-        }
-
-        h1 {
-            color: #243b64;
-        }
-
-        #status {
-            margin-top: 20px;
-            padding: 15px;
-            background: #eef4ff;
-            border-radius: 8px;
-        }
+        :root { --navy:#172a46; --blue:#3d63dd; --light:#f5f7fb; --text:#263348; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:Inter, Arial, sans-serif; color:var(--text); background:var(--light); }
+        header { display:flex; align-items:center; justify-content:space-between; padding:18px 7%; background:white; border-bottom:1px solid #e8ecf3; }
+        .brand { color:var(--navy); font-size:24px; font-weight:800; }
+        header nav { display:flex; gap:24px; }
+        header a { color:var(--text); text-decoration:none; font-weight:600; }
+        .hero { max-width:1100px; margin:auto; padding:70px 24px 45px; text-align:center; }
+        .hero h1 { margin:0 auto 15px; max-width:760px; color:var(--navy); font-size:48px; }
+        .hero p { color:#687791; font-size:18px; }
+        .status { display:inline-block; margin-top:12px; padding:8px 14px; border-radius:20px; background:#e8f7ef; color:#16734a; font-size:14px; }
+        .status.offline { background:#fdebea; color:#b33a36; }
+        main { max-width:1100px; margin:auto; padding:20px 24px 80px; }
+        .courses { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:22px; }
+        .card { background:white; border-radius:14px; overflow:hidden; box-shadow:0 8px 28px rgba(25,43,77,.08); }
+        .card-cover { height:130px; display:grid; place-items:center; color:white; font-size:42px; }
+        .card-body { padding:20px; }
+        .card h3 { margin:0 0 8px; color:var(--navy); }
+        .card p { min-height:44px; color:#748098; line-height:1.5; }
+        .card button { width:100%; border:0; border-radius:8px; padding:12px; background:var(--blue); color:white; font-weight:700; cursor:pointer; }
+        .card button:hover { background:#2e50bf; }
+        dialog { width:min(440px,calc(100% - 32px)); border:0; border-radius:14px; padding:28px; box-shadow:0 20px 60px rgba(20,35,65,.25); }
+        dialog::backdrop { background:rgba(18,31,52,.45); }
+        dialog h2 { margin-top:0; color:var(--navy); }
+        label { display:block; margin:15px 0 6px; font-weight:700; }
+        input { width:100%; padding:12px; border:1px solid #d7deea; border-radius:8px; font:inherit; }
+        .actions { display:flex; gap:10px; margin-top:20px; }
+        .actions button { flex:1; border:0; border-radius:8px; padding:12px; font-weight:700; cursor:pointer; }
+        .submit { background:var(--blue); color:white; }
+        .cancel { background:#edf0f5; color:var(--text); }
+        #message { margin-top:14px; font-weight:700; }
+        @media(max-width:650px) { header nav { display:none; } .hero { padding-top:45px; } .hero h1 { font-size:36px; } }
     </style>
 </head>
-
 <body>
-
-    <div class="container">
-
-        <h1>Course Enrolment Portal</h1>
-
-        <p>Welcome to our EdTech application.</p>
-
-        <div id="status">Checking backend API...</div>
-
-    </div>
-
+    <header>
+        <div class="brand">Learnly</div>
+        <nav><a href="#courses">Courses</a><a href="#about">About</a></nav>
+    </header>
+    <section class="hero" id="about">
+        <h1>Build skills for tomorrow</h1>
+        <p>Learn from practical courses designed for real careers.</p>
+        <div id="status" class="status">Checking API...</div>
+    </section>
+    <main id="courses">
+        <div id="course-list" class="courses"></div>
+    </main>
+    <dialog id="enrol-dialog">
+        <h2 id="dialog-title">Enrol in course</h2>
+        <form id="enrol-form">
+            <input type="hidden" id="course-id">
+            <label for="name">Full name</label>
+            <input id="name" name="name" required autocomplete="name">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" required autocomplete="email">
+            <div class="actions">
+                <button type="button" class="cancel" id="cancel">Cancel</button>
+                <button type="submit" class="submit">Complete enrolment</button>
+            </div>
+            <div id="message" aria-live="polite"></div>
+        </form>
+    </dialog>
     <script>
-        fetch("/api/health")
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
+        const statusEl = document.getElementById("status");
+        const courseList = document.getElementById("course-list");
+        const dialog = document.getElementById("enrol-dialog");
+        const form = document.getElementById("enrol-form");
 
-                return response.text();
-            })
+        async function loadApp() {
+            try {
+                const health = await fetch("/api/health");
+                if (!health.ok) throw new Error("API unavailable");
+                statusEl.textContent = "API online";
+                statusEl.className = "status";
 
-            .then(data => {
-                document.getElementById("status").textContent =
-                    "Backend Status: " + data;
-            })
+                const response = await fetch("/api/courses");
+                if (!response.ok) throw new Error("Could not load courses");
+                const courses = await response.json();
+                courseList.innerHTML = courses.map(course => `
+                    <article class="card">
+                        <div class="card-cover" style="background:${course.color}">${course.icon}</div>
+                        <div class="card-body">
+                            <h3>${course.title}</h3>
+                            <p>${course.description}</p>
+                            <button type="button" onclick="openEnrolment('${course.id}','${course.title}')">Enrol now</button>
+                        </div>
+                    </article>
+                `).join("");
+            } catch (error) {
+                statusEl.textContent = "API unavailable";
+                statusEl.className = "status offline";
+                courseList.innerHTML = "<p>Could not load courses. Please try again later.</p>";
+            }
+        }
 
-            .catch(error => {
-                document.getElementById("status").textContent =
-                    "Backend unavailable: " + error.message;
-            });
+        function openEnrolment(id, title) {
+            document.getElementById("course-id").value = id;
+            document.getElementById("dialog-title").textContent = "Enrol in " + title;
+            document.getElementById("message").textContent = "";
+            dialog.showModal();
+        }
+
+        document.getElementById("cancel").addEventListener("click", () => dialog.close());
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const message = document.getElementById("message");
+            const payload = {
+                courseId: document.getElementById("course-id").value,
+                name: document.getElementById("name").value.trim(),
+                email: document.getElementById("email").value.trim()
+            };
+            try {
+                const response = await fetch("/api/enrolments", {
+                    method:"POST",
+                    headers:{ "Content-Type":"application/json" },
+                    body:JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || "Enrolment failed");
+                message.style.color = "#16734a";
+                message.textContent = "Enrolment confirmed!";
+                form.reset();
+                setTimeout(() => dialog.close(), 900);
+            } catch (error) {
+                message.style.color = "#b33a36";
+                message.textContent = error.message;
+            }
+        });
+
+        loadApp();
     </script>
-
 </body>
 </html>

@@ -13,3 +13,18 @@ EdTech staging environment for the course enrolment portal.
 Copy `.env.example` to `.env` and update the values for the environment.
 
 The Nginx configuration proxies `/api/` requests to the application server on port `3000`.
+
+## Run locally
+
+```powershell
+.\start.cmd
+```
+
+Open `http://localhost:3000`.
+
+API endpoints:
+
+- `GET /api/health`
+- `GET /api/courses`
+- `POST /api/enrolments`
+- `GET /api/enrolments`
