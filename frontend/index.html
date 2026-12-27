@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EdTech - Course Enrolment Portal</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            max-width: 650px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #243b64;
+        }
+
+        #status {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef4ff;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Course Enrolment Portal</h1>
+
+        <p>Welcome to our EdTech application.</p>
+
+        <div id="status">Checking backend API...</div>
+
+    </div>
+
+    <script>
+        fetch("/api/health")
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                return response.text();
+            })
+
+            .then(data => {
+                document.getElementById("status").textContent =
+                    "Backend Status: " + data;
+            })
+
+            .catch(error => {
+                document.getElementById("status").textContent =
+                    "Backend unavailable: " + error.message;
+            });
+    </script>
+
+</body>
+</html>
