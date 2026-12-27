@@ -1,3 +1,8 @@
+upstream edtech_backend {
+    server 127.0.0.1:3000;
+    keepalive 32;
+}
+
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
@@ -7,18 +12,37 @@ server {
     root /var/www/edtech;
     index index.html;
 
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
+    access_log /var/log/nginx/edtech-access.log;
+    error_log /var/log/nginx/edtech-error.log warn;
+
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_min_length 512;
+    gzip_types application/json application/javascript application/xml text/css text/javascript text/plain;
 
     location /api/ {
-        proxy_pass http://<APP_PRIVATE_IP>:3000;
+        proxy_pass http://edtech_backend;
 
         proxy_http_version 1.1;
-
+        proxy_set_header Connection "";
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 30s;
+        proxy_read_timeout 30s;
+
+    }
+
+    location = /index.html {
+        try_files $uri =404;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
     }
 }
