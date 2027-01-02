@@ -1,13 +1,10 @@
 
-name: Deploy EdTech Frontend to GitHub Pages
+name: Deploy EdTech Frontend
 
 on:
   push:
     branches:
       - main
-    paths:
-      - 'frontend/**'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,29 +18,29 @@ concurrency:
 
 jobs:
   deploy:
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      -       - name: Verify frontend
+      - name: Verify frontend
         run: |
           ls -la frontend
           test -f frontend/index.html
 
-      - name: Upload frontend
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./frontend/
+          path: ./frontend
 
-      - name: Deploy to GitHub Pages
+      - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
