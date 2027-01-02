@@ -1,5 +1,5 @@
 
-name: Deploy EdTech Frontend
+name: Deploy EdTech Website
 
 on:
   push:
@@ -25,22 +25,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Verify frontend
         run: |
-          ls -la frontend
           test -f frontend/index.html
+          ls -la frontend
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload website
+      - name: Upload frontend
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./frontend
+          path: frontend
 
-      - name: Deploy website
+      - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
